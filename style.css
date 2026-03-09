@@ -227,7 +227,8 @@ body {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-    overflow: hidden;
+    min-height: 0;
+    min-width: 0;
 }
 
 .top-bar {
