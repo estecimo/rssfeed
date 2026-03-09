@@ -1,0 +1,24 @@
+# Archivos de la Base de Datos SQLite
+*.sqlite
+*.sqlite3
+*.db
+rssfeed.sqlite
+
+# Dependencias de Composer
+/vendor/
+composer.lock
+
+# Archivos temporales y de pruebas de desarrollo
+test_*.php
+test_*.js
+clean.php
+news_output.json
+*.log
+
+# Archivos del SO
+.DS_Store
+Thumbs.db
+
+# Node y Frontend
+node_modules/
+package-lock.json

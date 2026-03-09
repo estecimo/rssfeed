@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSS Flow - Tu Lector de Noticias</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar para gestión de Feeds -->
+        <aside class="sidebar glass-panel">
+            <div class="brand">
+                <i class="fa-solid fa-rss pulse-icon"></i>
+                <h2>RSS Flow</h2>
+            </div>
+            
+            <div class="actions">
+                <button id="btn-update-news" class="primary-btn">
+                    <i class="fa-solid fa-rotate"></i> Actualizar Noticias
+                </button>
+            </div>
+            
+            <div class="feed-manager">
+                <h3>Tus Feeds</h3>
+                <form id="form-add-feed" class="input-group">
+                    <input type="url" id="input-feed-url" placeholder="Añadir URL de Feed RSS..." required>
+                    <button type="submit" class="icon-btn" title="Añadir Feed">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                </form>
+                <div id="status-message" class="status-msg"></div>
+                <ul id="feed-list" class="feed-list">
+                    <!-- Feeds se cargan aquí -->
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-bar glass-panel">
+                <div class="search-box">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" id="input-search" placeholder="Buscar en las noticias (título, descripción, categorías)...">
+                </div>
+                
+                <div class="sort-box">
+                    <label for="select-sort">Ordenar por:</label>
+                    <div class="select-wrapper">
+                        <select id="select-sort">
+                            <option value="pub_date_desc">Fecha (Más recientes primero)</option>
+                            <option value="pub_date_asc">Fecha (Más antiguas primero)</option>
+                            <option value="title_asc">Título (A-Z)</option>
+                            <option value="title_desc">Título (Z-A)</option>
+                            <option value="categories_asc">Categorías (A-Z)</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                </div>
+            </header>
+
+            <section class="news-grid" id="news-grid">
+                <!-- Tarjetas de noticias se cargan aquí -->
+            </section>
+            
+            <div id="loading-spinner" class="spinner-container hidden">
+                <div class="spinner"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Form (Hidden by default, optional, using sidebar inline form instead for simplicity) -->
+    <script src="app.js?v=3"></script>
+</body>
+</html>
