@@ -54,4 +54,19 @@ Para correr este proyecto necesitas:
 1. Escribe la ruta de tu XML en el panel izquierdo (Ej. `http://feeds.bbci.co.uk/news/world/rss.xml` o cualquier otro compatible) y haz clic en el botón de "**+**" .
 2. Pulsa el botón principal **"Actualizar Noticias"** para que el backend acuda al archivo XML de tu nueva fuente y descargue todas las noticias para insertarlas en la red de tu SQLite.
 3. Utiliza la caja superior central de la pantalla para buscar titulares específicos o el menú desplegable adyacente para cambiar el esquema de orden.
-4. Para quitar una fuente y todas las noticias arrastradas por ella, haz un clic en el icono rojo miniatura de la papelera en la barra lateral debajo de su enlace.
+4. para quitar una fuente y todas las noticias arrastradas por ella, haz un clic en el icono rojo miniatura de la papelera en la barra lateral debajo de su enlace.
+
+## 🛠️ Solución de Problemas (Troubleshooting)
+
+### Error 500 al Actualizar Noticias o Cargar la Aplicación
+Si observas errores de código **500 Internal Server Error** en tu consola (por ejemplo, al solicitar `api.php?action=get_feeds` o `api.php?action=get_news`), lo más probable es que tu entorno PHP no esté cargando los drivers de **SQLite**.
+
+**¿Para qué sirve el archivo `php.ini` en este directorio?**
+Este proyecto incluye un archivo `php.ini` local preconfigurado que habilita automáticamente las extensiones de `pdo_sqlite` y `sqlite3` necesarias para que la base de datos funcione de forma local sin modificar la instalación global de PHP en tu computadora.
+
+**Cómo solucionarlo:**
+Si usas el servidor integrado de PHP, asegúrate de levantar el entorno instruyéndolo a que cargue el archivo `php.ini` local, añadiendo la bandera `-c php.ini`:
+```bash
+php -c php.ini -S localhost:8000
+```
+Alternativamente, puedes modificar el archivo `php.ini` **global** de tu instalación de PHP (usualmente dentro de `C:\Program Files\php\php.ini`) descomentando las líneas `;extension=pdo_sqlite` y `;extension=sqlite3`. Si haces esto, los drivers se cargarán siempre en todos tus proyectos y entonces podrás omitir la bandera `-c php.ini`.
