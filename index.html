@@ -5,44 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RSS Flow - Tu Lector de Noticias</title>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
-
     <div class="app-container">
-        <!-- Sidebar para gestión de Feeds -->
         <aside class="sidebar glass-panel">
             <div class="brand">
-                <span class="pulse-icon" style="font-size: 1.5em; line-height: 1;">📡</span>
+                <span class="pulse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16"><path d="M3.05 3.05a7 7 0 0 0 0 9.9.5.5 0 0 1-.707.707 8 8 0 0 1 0-11.314.5.5 0 0 1 .707.707m2.122 2.122a4 4 0 0 0 0 5.656.5.5 0 1 1-.708.708 5 5 0 0 1 0-7.072.5.5 0 0 1 .708.708m5.656-.708a.5.5 0 0 1 .708 0 5 5 0 0 1 0 7.072.5.5 0 1 1-.708-.708 4 4 0 0 0 0-5.656.5.5 0 0 1 0-.708m2.122-2.12a.5.5 0 0 1 .707 0 8 8 0 0 1 0 11.313.5.5 0 0 1-.707-.707 7 7 0 0 0 0-9.9.5.5 0 0 1 0-.707zM10 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg></span>
                 <h2>RSS Flow</h2>
             </div>
-            
             <div class="actions">
                 <button id="btn-update-news" class="primary-btn">
-                    <span>↻</span> Actualizar Noticias
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" class="me-2" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/><path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/></svg> Actualizar Noticias
                 </button>
             </div>
-            
             <div class="feed-manager">
                 <h3>Tus Feeds</h3>
                 <form id="form-add-feed" class="input-group">
                     <input type="url" id="input-feed-url" placeholder="Añadir URL de Feed RSS..." required>
                     <button type="submit" class="icon-btn" title="Añadir Feed">
-                        <span>➕</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2Z"/></svg>
                     </button>
                 </form>
-                <div id="status-message" class="status-msg"></div>
+                <div id="status-message" class="mb-3 mt-3"></div>
                 <ul id="feed-list" class="feed-list">
-                    <!-- Feeds se cargan aquí -->
                 </ul>
             </div>
         </aside>
-
-        <!-- Main Content Area -->
         <main class="main-content">
             <header class="top-bar glass-panel">
                 <div class="search-box">
-                    <span>🔍</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" class="text-muted search-icon" viewBox="0 0 16 16" style="margin-left: 1rem;"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>
                     <input type="text" id="input-search" placeholder="Buscar en las noticias (título, descripción, categorías)...">
                 </div>
                 
@@ -56,22 +49,27 @@
                             <option value="title_desc">Título (Z-A)</option>
                             <option value="categories_asc">Categorías (A-Z)</option>
                         </select>
-                        <span style="position: absolute; right: 1rem; pointer-events: none; color: var(--text-muted);">▼</span>
+                        <span class="custom-select-arrow">▼</span>
                     </div>
                 </div>
             </header>
 
             <section class="news-grid" id="news-grid">
-                <!-- Tarjetas de noticias se cargan aquí -->
             </section>
+
+            <div id="load-more-container" class="text-center hidden load-more-container">
+                <button id="btn-load-more" class="primary-btn btn-load-more">
+                    Cargar más
+                </button>
+            </div>
             
             <div id="loading-spinner" class="spinner-container hidden">
-                <div class="spinner"></div>
+                <div class="custom-spinner text-primary" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
             </div>
         </main>
     </div>
-
-    <!-- Modal Form (Hidden by default, optional, using sidebar inline form instead for simplicity) -->
-    <script src="app.js?v=3"></script>
+    <script src="app.js?v=6"></script>
 </body>
 </html>

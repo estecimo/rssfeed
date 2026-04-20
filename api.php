@@ -1,9 +1,10 @@
 <?php
-// api.php
+if (extension_loaded('zlib')) {
+    ob_start('ob_gzhandler');
+}
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/vendor/autoload.php';
 
-// Action router
 $action = $_GET['action'] ?? '';
 
 switch ($action) {
@@ -28,10 +29,6 @@ switch ($action) {
         break;
 }
 
-// -----------------------------------------------------------------------------
-// Functions
-// -----------------------------------------------------------------------------
-
 function add_feed($pdo) {
     $input = json_decode(file_get_contents('php://input'), true);
     $url = trim($input['url'] ?? '');
@@ -47,7 +44,7 @@ function add_feed($pdo) {
         $stmt->execute(['url' => $url]);
         echo json_encode(['success' => true, 'message' => 'Feed added successfully', 'id' => $pdo->lastInsertId()]);
     } catch (PDOException $e) {
-        if ($e->getCode() == 23000) { // Integrity constraint violation (UNIQUE)
+        if ($e->getCode() == 23000) {
             http_response_code(409);
             echo json_encode(['error' => 'Feed URL already exists.']);
         } else {
@@ -88,23 +85,63 @@ function delete_feed($pdo) {
     }
 }
 
+function get_parallel_feeds($urls) {
+    if (empty($urls)) return [];
+    $mh = curl_multi_init();
+    $handles = [];
+    $results = [];
+    foreach ($urls as $id => $url) {
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+        curl_multi_add_handle($mh, $ch);
+        $handles[$id] = $ch;
+    }
+    $active = null;
+    do { $mrc = curl_multi_exec($mh, $active); } while ($mrc == CURLM_CALL_MULTI_PERFORM);
+    while ($active && $mrc == CURLM_OK) {
+        if (curl_multi_select($mh) != -1) {
+            do { $mrc = curl_multi_exec($mh, $active); } while ($mrc == CURLM_CALL_MULTI_PERFORM);
+        }
+    }
+    foreach ($handles as $id => $ch) {
+        $results[$id] = curl_multi_getcontent($ch);
+        curl_multi_remove_handle($mh, $ch);
+        curl_close($ch);
+    }
+    curl_multi_close($mh);
+    return $results;
+}
+
 function update_news($pdo) {
     try {
         $stmt = $pdo->query("SELECT id, url FROM feeds");
         $feeds = $stmt->fetchAll();
-
         $new_items_count = 0;
+        
+        $pdo->exec("DELETE FROM news WHERE pub_date < datetime('now', '-30 days')");
+        
+        $feedUrls = [];
+        foreach ($feeds as $feedRow) {
+            $feedUrls[$feedRow['id']] = $feedRow['url'];
+        }
+        $raw_feeds = get_parallel_feeds($feedUrls);
 
         foreach ($feeds as $feedRow) {
+            $raw_xml = $raw_feeds[$feedRow['id']] ?? '';
+            if (empty($raw_xml)) continue;
+
             $feed = new SimplePie();
             $feed->set_feed_url($feedRow['url']);
+            $feed->set_raw_data($raw_xml);
             $feed->enable_cache(false); 
-            $feed->set_curl_options([CURLOPT_SSL_VERIFYPEER => false]);
             $feed->init();
             $feed->handle_content_type();
 
             if ($feed->error()) {
-                // Skip errors or log them (ignored for now)
                 continue;
             }
 
@@ -113,8 +150,7 @@ function update_news($pdo) {
                 $url = $item->get_permalink();
                 $description = $item->get_description();
                 $pub_date = $item->get_date('Y-m-d H:i:s');
-                
-                // Get categories
+
                 $categories = [];
                 $item_categories = $item->get_categories();
                 if ($item_categories) {
@@ -124,7 +160,6 @@ function update_news($pdo) {
                 }
                 $categories_str = implode(', ', $categories);
 
-                // Insert, ignoring duplicates based on URL (schema is UNIQUE)
                 try {
                     $insertStmt = $pdo->prepare("
                         INSERT INTO news (feed_id, title, url, description, pub_date, categories) 
@@ -134,7 +169,7 @@ function update_news($pdo) {
                         'feed_id' => $feedRow['id'],
                         'title' => $title,
                         'url' => $url,
-                        'description' => strip_tags($description), // simple cleanup
+                        'description' => strip_tags($description),
                         'pub_date' => $pub_date,
                         'categories' => $categories_str
                     ]);
@@ -159,8 +194,12 @@ function get_news($pdo) {
     $search = $_GET['search'] ?? '';
     $sortBy = $_GET['sort'] ?? 'pub_date';
     $order = $_GET['order'] ?? 'DESC';
+    $page = intval($_GET['page'] ?? 1);
+    if ($page < 1) $page = 1;
+    $limit = intval($_GET['limit'] ?? 20);
+    if ($limit < 1) $limit = 20;
+    $offset = ($page - 1) * $limit;
 
-    // Whitelist columns for sorting to prevent SQL injection
     $allowedSortColumns = ['pub_date', 'title', 'url', 'categories'];
     if (!in_array($sortBy, $allowedSortColumns)) {
         $sortBy = 'pub_date';
@@ -174,17 +213,23 @@ function get_news($pdo) {
         $params = [];
 
         if (!empty($search)) {
-            // Search in title, description, and categories
             $sql .= " WHERE n.title LIKE :search OR n.description LIKE :search OR n.categories LIKE :search";
             $params['search'] = '%' . $search . '%';
         }
 
         $sql .= " ORDER BY " . $sortBy . " " . $order;
-        // Optional pagination can be added here LIMIT X OFFSET Y
+        $sql .= " LIMIT " . intval($limit) . " OFFSET " . intval($offset);
 
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
         $news = $stmt->fetchAll();
+
+        // Truncate payload string sizes
+        foreach ($news as &$item) {
+            if (!empty($item['description']) && mb_strlen($item['description']) > 250) {
+                $item['description'] = mb_strimwidth($item['description'], 0, 250, '...');
+            }
+        }
 
         echo json_encode(['success' => true, 'news' => $news]);
 

@@ -8,6 +8,8 @@ $db_file = __DIR__ . '/rssfeed.sqlite';
 try {
     $pdo = new PDO("sqlite:" . $db_file);
     $pdo->exec('PRAGMA foreign_keys = ON;');
+    $pdo->exec('PRAGMA journal_mode = WAL;');
+    $pdo->exec('PRAGMA synchronous = NORMAL;');
     // Set errormode to exceptions
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     // Use default fetch mode associative array
@@ -32,6 +34,10 @@ try {
             created_timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (feed_id) REFERENCES feeds(id) ON DELETE CASCADE
         );
+        CREATE INDEX IF NOT EXISTS idx_news_pub_date ON news(pub_date DESC);
+        CREATE INDEX IF NOT EXISTS idx_news_title ON news(title);
+        CREATE INDEX IF NOT EXISTS idx_news_categories ON news(categories);
+        CREATE INDEX IF NOT EXISTS idx_news_feed_id ON news(feed_id);
     ");
 
 } catch (PDOException $e) {
