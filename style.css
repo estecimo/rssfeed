@@ -23,7 +23,7 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Outfit', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
 }
 
 body {
@@ -284,7 +284,7 @@ body {
     border-radius: 10px;
     outline: none;
     cursor: pointer;
-    font-family: 'Outfit';
+    font-family: inherit;
     font-size: 0.95rem;
 }
 
@@ -473,12 +473,24 @@ body {
 @media (max-width: 1024px) {
     .app-container {
         flex-direction: column;
+        height: auto;
+        min-height: 100vh;
     }
 
     .sidebar {
         width: 100%;
         height: auto;
-        max-height: 40vh;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .main-content {
+        overflow: visible;
+    }
+
+    .news-grid {
+        overflow-y: visible;
+        padding-bottom: 0;
     }
 
     .top-bar {

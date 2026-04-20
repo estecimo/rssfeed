@@ -72,7 +72,7 @@ async function loadFeeds() {
                 li.innerHTML = `
                     <span title="${feed.url}">${displayUrl}</span>
                     <button class="icon-btn delete-btn" onclick="deleteFeed(${feed.id})" title="Eliminar Feed">
-                        <i class="fa-solid fa-trash"></i>
+                        <span>🗑️</span>
                     </button>
                 `;
                 feedList.appendChild(li);
@@ -133,7 +133,7 @@ window.deleteFeed = async function (id) {
 async function handleUpdateNews() {
     // UI feedback
     const originalIcon = btnUpdateNews.innerHTML;
-    btnUpdateNews.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Actualizando...';
+    btnUpdateNews.innerHTML = '<span>⏳</span> Actualizando...';
     btnUpdateNews.disabled = true;
     showSpinner(true);
 
@@ -204,7 +204,7 @@ async function loadNews() {
 
                 card.innerHTML = `
                     <div class="news-meta">
-                        <span><i class="fa-regular fa-clock"></i> ${formattedDate}</span>
+                        <span><span>🕒</span> ${formattedDate}</span>
                     </div>
                     <h3 class="news-title">
                         <a href="${item.url}" target="_blank" rel="noopener noreferrer">${item.title}</a>
@@ -214,7 +214,7 @@ async function loadNews() {
                     </div>
                     ${tagsHtml}
                     <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="read-more">
-                        Leer más <i class="fa-solid fa-arrow-right"></i>
+                        Leer más <span>→</span>
                     </a>
                 `;
                 fragment.appendChild(card);
